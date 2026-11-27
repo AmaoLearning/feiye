@@ -2,238 +2,114 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import Section from "../components/Section.astro";
-import CitationCount from "../components/CitationCount.astro";
-
-import { author, homePage } from "../config";
-import { mdInline } from "../utils/content";
-
-import introRaw from "../data/intro.md?raw";
-import education from "../data/education.json";
-import experience from "../data/experience.json";
+import profile from "../data/profile.json";
 import news from "../data/news.json";
+import experience from "../data/experience.json";
+import education from "../data/education.json";
 import publications from "../data/publications.json";
-import projects from "../data/projects.json";
-import honors from "../data/honors.json";
-import services from "../data/services.json";
-import skills from "../data/skills.json";
+import { blog, sections } from "../site.config.json";
 
-const s = homePage.sections;
-
-const scholarUrl = (paperId: string) =>
-  `https://scholar.google.com/citations?view_op=view_citation&hl=en&user=${author.googleScholarId}&citation_for_view=${paperId}`;
-
-const introParagraphs = introRaw.trim().split(/\n\n+/);
-
-const ymToDate = (ym: string) => {
-  const [y, m] = ym.split(".");
-  return new Date(Number(y), Number(m || 1) - 1, 1).getTime();
-};
-
-type NewsItem = {
-  date: string;
-  text: string;
-  link?: string;
-  linkText?: string;
-  suffix?: string;
-  detail?: string;
-};
-
-const newsItems = ([...news] as NewsItem[])
-  .sort((a, b) => ymToDate(b.date) - ymToDate(a.date))
-  .slice(0, 5);
-
-type Paper = {
+type NewsItem = { date: string; text: string };
+type Entry = { date: string; title: string; location?: string; description?: string };
+type Publication = {
+  year: string;
   title: string;
-  venue: string;
-  paperId?: string;
-  /** Direct link (e.g. arXiv); takes precedence over the Scholar link. */
-  link?: string;
   authors: string;
+  venue: string;
+  link?: string;
+  abstract?: string;
 };
-type PubSection = { heading: string; papers: Paper[] };
-const pubSections = (publications.sections as PubSection[]);
+
+const newsItems: NewsItem[] = news;
+const positions: (Entry & { company: string })[] = experience;
+const degrees: (Entry & { school: string })[] = education;
+const papers: Publication[] = publications;
+
+const visible = [
+  { id: "about", label: "About", href: "#about", show: sections.about },
+  { id: "news", label: "News", href: "#news", show: sections.news && newsItems.length > 0 },
+  { id: "experience", label: "Experience", href: "#experience", show: sections.experience && positions.length > 0 },
+  { id: "education", label: "Education", href: "#education", show: sections.education && degrees.length > 0 },
+  { id: "publications", label: "Publications", href: "#publications", show: sections.publications && papers.length > 0 },
+  { id: "blogs", label: "Blogs", href: blog.url, show: sections.blogs && Boolean(blog.url) },
+].filter(({ show }) => show);
+const rendered = new Set(visible.map(({ id }) => id));
+const title = rendered.has("about") ? `${profile.name} — Homepage` : "Academic Homepage";
 ---
 
-<BaseLayout ogImage="/images/social-preview.png">
-  <Hero />
+<BaseLayout title={title} navigation={visible}>
+  {rendered.has("about")
+    ? <Hero />
+    : <div class="hero content-container"><h1>{title}</h1></div>}
 
-  {s.aboutMe && (
-    <div class="reveal">
-      <section class="section">
-        <div class="content-container">
-          {introParagraphs.map((p: string) => <p set:html={mdInline(p.trim())} />)}
-        </div>
-      </section>
-    </div>
-  )}
-
-  {s.news && newsItems.length > 0 && (
-    <div class="reveal">
-      <Section title="News" id="news">
-        <ul class="row-list reveal-stagger">
-          {newsItems.map((item) => (
-            <li class="row">
-              <span class="row-label">{item.date}</span>
-              <div class="row-body">
-                <div class="row-title">
-                  {item.text}
-                  {item.link && <a href={item.link}>{item.linkText ?? item.link}</a>}
-                  {item.suffix && <> {item.suffix}</>}
-                </div>
-                {item.detail && <div class="row-sub">{item.detail}</div>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    </div>
-  )}
-
-  {s.experience && (
-    <div class="reveal">
-      <Section title="Experience" id="experience">
-        <ul class="row-list reveal-stagger">
-          {experience.map((item) => (
-            <li class="row">
-              <span class="row-label">{item.date}</span>
-              <div class="row-body">
-                <div class="row-title"><strong>{item.title}</strong>, {item.company}.</div>
-                <div class="row-desc">{item.description}</div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    </div>
-  )}
-
-  {s.publications && (
-    <div class="reveal">
-      <Section title="Publications" id="publications">
-        {pubSections.map((section) => (
-          <>
-            <p class="cv-subheading">{section.heading}</p>
-            {section.papers.map((paper) => {
-              const href = paper.link ?? (paper.paperId ? scholarUrl(paper.paperId) : null);
-              return (
-              <div class="row">
-                <span class="row-label">{paper.venue}</span>
-                <div class="row-body">
-                  <div class="row-title">
-                    {href ? (
-                      <a href={href}>{paper.title}</a>
-                    ) : (
-                      paper.title
-                    )}
-                  </div>
-                  <div class="row-sub">
-                    {paper.paperId && <CitationCount paperId={paper.paperId} />}
-                    <span set:html={mdInline(paper.authors)} />
-                  </div>
-                </div>
-              </div>
-              );
-            })}
-          </>
+  {rendered.has("news") && (
+    <Section title="News" id="news">
+      <ul class="row-list">
+        {newsItems.map(({ date, text }) => (
+          <li class="row">
+            <span class="row-label">{date}</span>
+            <div class="row-body">{text}</div>
+          </li>
         ))}
-      </Section>
-    </div>
+      </ul>
+    </Section>
   )}
 
-  {s.education && (
-    <div class="reveal">
-      <Section title="Education" id="education">
-        <ul class="row-list reveal-stagger">
-          {education.map((item) => (
-            <li class="row">
-              <span class="row-label">{item.date}</span>
-              <div class="row-body">
-                <div class="row-title"><strong>{item.title}</strong>, {item.school}.</div>
-                <div class="row-desc">{item.description}</div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    </div>
-  )}
-
-  {s.projects && (
-    <div class="reveal">
-      <Section title="Research Projects" id="projects">
-        {projects.map((item) => (
-          <div class="row">
-            <span class="row-label">{item.date}</span>
+  {rendered.has("experience") && (
+    <Section title="Experience" id="experience">
+      <ul class="row-list">
+        {positions.map(({ date, title, company, location, description }) => (
+          <li class="row">
+            <span class="row-label">{date}</span>
             <div class="row-body">
-              <div class="row-title">
-                {item.link ? (
-                  <a href={item.link}>{item.title}</a>
-                ) : (
-                  item.title
-                )}
-                <span class="row-meta">{item.role}</span>
-              </div>
-              <div class="row-desc">{item.description}</div>
+              <div class="row-title"><strong>{title}</strong>{title && company && ", "}{company}</div>
+              {location && location !== company && <div class="row-sub">{location}</div>}
+              {description && <div class="row-sub">{description}</div>}
             </div>
-          </div>
+          </li>
         ))}
-      </Section>
-    </div>
+      </ul>
+    </Section>
   )}
 
-  {s.honors && (
-    <div class="reveal">
-      <Section title="Honors and Awards" id="honors">
-        <div class="rows-compact">
-          {honors.sections.map((section) => (
-            <>
-              <p class="cv-subheading">{section.heading}</p>
-              {section.items.map((item) => (
-                <div class="row">
-                  <span class="row-label">{item.date}</span>
-                  <div class="row-body">
-                    <span class="row-text">{item.text}</span>
-                  </div>
-                </div>
-              ))}
-            </>
-          ))}
-        </div>
-      </Section>
-    </div>
+  {rendered.has("education") && (
+    <Section title="Education" id="education">
+      <ul class="row-list">
+        {degrees.map(({ date, title, school, location, description }) => (
+          <li class="row">
+            <span class="row-label">{date}</span>
+            <div class="row-body">
+              <div class="row-title"><strong>{title}</strong>{title && school && ", "}{school}</div>
+              {location && location !== school && <div class="row-sub">{location}</div>}
+              {description && <div class="row-sub">{description}</div>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )}
 
-  {s.services && (
-    <div class="reveal">
-      <Section title="Academic Services" id="services">
-        <div class="rows-compact">
-          {services.sections.map((section) => (
-            <>
-              <p class="cv-subheading">{section.heading}</p>
-              {section.items.map((item) => (
-                <div class="row">
-                  <span class="row-label">{item.role}</span>
-                  <div class="row-body">
-                    <span class="row-text">{item.text}</span>
-                  </div>
-                </div>
-              ))}
-            </>
-          ))}
-        </div>
-      </Section>
-    </div>
+  {rendered.has("publications") && (
+    <Section title="Publications" id="publications">
+      <ul class="row-list">
+        {papers.map(({ year, title, authors, venue, link, abstract }) => (
+          <li class="row">
+            <span class="row-label">{year}</span>
+            <div class="row-body">
+              <div class="row-title">{link ? <a href={link}>{title}</a> : title}</div>
+              {authors && <div class="row-sub">{authors}</div>}
+              {venue && <div class="row-sub">{venue}</div>}
+              {abstract && <details><summary>Abstract</summary><p>{abstract}</p></details>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )}
 
-  {s.skills && (
-    <div class="reveal">
-      <Section title="Skills" id="skills">
-        <div class="skill-tags">
-          {skills.map((skill: string) => (
-            <span class="skill-tag">{skill}</span>
-          ))}
-        </div>
-      </Section>
-    </div>
+  {rendered.has("blogs") && (
+    <Section title="Blogs" id="blogs">
+      <a href={blog.url}>{blog.title}</a>
+    </Section>
   )}
 </BaseLayout>

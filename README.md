@@ -1,58 +1,46 @@
-# 扉页
+# Feiye 扉页
 
-[English](./README.en.md) · **简体中文**
+A single-page academic homepage built with Astro, with Feiye's serif typography,
+date-aligned lists, and text navigation. The included content is fictional.
+Each editable data file contains a complete example you can replace.
 
-给学者的一页纸。姓名、介绍、动态与论文，顺着读完就够——像书前那页扉页，而不是后台里的仪表盘。
+## Edit the examples
 
-衬线写正文，等宽写日期；象牙色的纸，没有卡片，也没有博客要喂。改一份配置、一组 JSON，推上 GitHub Pages，主页就在线。
+| File | Content and example |
+| --- | --- |
+| [`src/site.config.json`](src/site.config.json) | Site URL, blog URL and label, and six section switches. Set a section such as `"news": false` to omit its content and navigation link at build time. |
+| [`src/data/profile.json`](src/data/profile.json) | Name, role, affiliation, and labeled links. The example uses `mailto:avery@example.org` for an email link. |
+| [`src/data/intro.md`](src/data/intro.md) | The About biography. Use Markdown paragraphs and links. |
+| [`src/data/news.json`](src/data/news.json) | Dated updates. Each entry has `date` and `text`. |
+| [`src/data/experience.json`](src/data/experience.json) | Positions with `date`, `title`, and `company`. The example demonstrates optional `location` and `description`. |
+| [`src/data/education.json`](src/data/education.json) | Degrees with `date`, `title`, and `school`. The example shows how to write an ongoing degree. |
+| [`src/data/publications.json`](src/data/publications.json) | Papers with `year`, `title`, `authors`, and `venue`. The example also provides a paper link and an expandable abstract. |
 
-<p align="center">
-  <a href="https://zhouzenghui.site"><strong>看成品 → zhouzenghui.site</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/MaxwelsDonc/feiye/generate"><strong>Use this template</strong></a>
-</p>
+The homepage displays entries in file order. Empty lists omit their sections.
+The Blogs switch controls the homepage section and its link. The destination
+blog is hosted separately and can use a same-site path such as `/blog/` or a
+full URL.
 
-<p align="center"><sub>成品站与模板共用同一套版式；站上履历是作者本人的，仓库里叶扉与青澜大学是虚构样例。</sub></p>
+Optional images include a small portrait at `src/assets/portrait.jpg` and a
+replacement favicon at [`public/feiye-favicon.ico`](public/feiye-favicon.ico).
+The portrait also accepts PNG, WebP, AVIF, and JPEG. Only sections enabled in
+the build appear in the generated HTML. Use private storage for drafts that
+should also stay out of a public source repository.
 
-<p align="center">
-  <img src="docs/screenshot.png" alt="扉页在桌面与手机上的预览" width="100%" />
-</p>
+## Build
 
-<p align="center"><sub>宽屏展开，窄屏收束；字号与留白跟着视口走，不会在某个宽度突然换一副面孔。</sub></p>
+Use the Node.js version in `.nvmrc`.
 
-## 这页里有什么
-
-- **一页说完** — About、News、论文、经历等章节按需开关，没有博客负担  
-- **改数据，不改架子** — 日常只动 `src/config.ts` 与 `src/data/`  
-- **流体排版** — 姓名、副标题与照片一起伸缩，不用两套布局硬切  
-- **顶栏知所在** — 锚点导航，当前章节会亮起来  
-- **推上去就发布** — `main` 一经推送，GitHub Actions 部署到 Pages  
-- **引用自己长** — Scholar 爬虫按日跑；结果写在独立分支 `google-scholar-stats`，不动你的站点源码  
-- **字在仓库里** — Newsreader、Inter、JetBrains Mono，SIL OFL，不求外链字体站  
-- **其余从简** — Analytics、自定义域名、页脚署名皆可关；邮箱经 Base64，空着的社交链接不会出现  
-
-## 做成你的
-
-1. **[Use this template](https://github.com/MaxwelsDonc/feiye/generate)**，仓库名用 `你的用户名.github.io`  
-2. 在 `src/config.ts` 写下姓名、`site.url`、邮箱；`astro.config.mjs` 里的 `site` 写成同一个网址  
-3. 用你的照片换掉 `public/images/profile.jpg`  
-4. 改写 `src/data/` 与 `intro.md`  
-5. 推送 `main`
-
-```bash
-npm install
-npm run dev    # http://localhost:4321
+```sh
+npm ci
+npm run dev
+npm run check
 npm run build
 ```
 
-## 关于引用数
+The static site is built in `dist/`. See the
+[Astro deployment guide](https://docs.astro.build/en/guides/deploy/github/)
+for GitHub Pages setup.
 
-示例默认关掉，页面不会去敲任何人的 Scholar。
-
-若要打开：把 Scholar 的 user id 存成密钥 `GOOGLE_SCHOLAR_ID`，启用 Actions。工作流会把 JSON **推到分支 `google-scholar-stats`**（不是 `main`）。再在配置里打开 `googleScholar.enabled`，填上你的 jsDelivr 地址，并给论文加上 `paperId`。
-
-```text
-https://cdn.jsdelivr.net/gh/USER/REPO@google-scholar-stats/gs_data.json
-```
-
-写法与字段见 [`docs/CONTENT.md`](docs/CONTENT.md)。顶栏链接宜少——大约五六项，手机上更干净。页脚那条「扉页」不想留，设 `site.showTemplateCredit = false` 即可。
+Based on [MaxwelsDonc/feiye](https://github.com/MaxwelsDonc/feiye), licensed
+under [MIT](LICENSE). The fonts have separate licenses in `public/fonts/`.

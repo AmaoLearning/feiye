@@ -1,0 +1,9 @@
+{
+  "name": "Avery Example",
+  "title": "Research Student",
+  "institute": "Example Institute",
+  "links": [
+    { "label": "Email", "href": "mailto:avery@example.org" },
+    { "label": "Research profile", "href": "https://example.org/people/avery" }
+  ]
+}

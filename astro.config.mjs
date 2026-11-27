@@ -1,7 +1,4 @@
 import { defineConfig } from "astro/config";
+import site from "./src/site.config.json" with { type: "json" };
 
-// User site: https://<username>.github.io  (base stays "/")
-// Keep this URL in sync with site.url in src/config.ts.
-export default defineConfig({
-  site: "https://example.github.io",
-});
+export default defineConfig({ site: site.url });

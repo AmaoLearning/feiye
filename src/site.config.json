@@ -1,0 +1,15 @@
+{
+  "url": "https://example.org",
+  "blog": {
+    "url": "https://example.org/notes/",
+    "title": "Example Research Notes"
+  },
+  "sections": {
+    "about": true,
+    "news": true,
+    "experience": true,
+    "education": true,
+    "publications": true,
+    "blogs": true
+  }
+}

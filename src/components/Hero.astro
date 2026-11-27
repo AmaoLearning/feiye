@@ -1,58 +1,28 @@
 ---
-import { author, homePage } from "../config";
+import { Content as Intro } from "../data/intro.md";
+import profile from "../data/profile.json";
 
-// Email is Base64-encoded at build time and reassembled into a mailto:
-// link by client-side JS. This keeps the plain address out of the static
-// HTML, defeating the regex-based harvesters spambots rely on.
-const emailEncoded = author.email
-  ? btoa(author.email)
-  : "";
-
-const links = [
-  author.googleScholar && { href: author.googleScholar, label: "Google Scholar" },
-  author.github && { href: `https://github.com/${author.github}`, label: "GitHub" },
-  author.x && { href: `https://x.com/${author.x}`, label: "X" },
-  author.orcid && { href: author.orcid, label: "ORCID" },
-].filter((l): l is { href: string; label: string } => Boolean(l));
+const portraits = import.meta.glob<string>("../assets/portrait.{avif,jpg,jpeg,png,webp}", {
+  eager: true,
+  import: "default",
+  query: "?inline",
+});
+const portrait = Object.values(portraits)[0];
+const subtitle = [profile.title, profile.institute].filter(Boolean).join(" · ");
 ---
 
-<section class="hero" id="about">
-  <div class="content-container">
-    <div class="hero-inner">
-      <div class="hero-lockup">
-        <div class="hero-copy">
-          <h1>{homePage.name}<span class="hero-name-cn">{homePage.nameCn}</span></h1>
-          <p class="hero-subtitle">{homePage.subtitle}</p>
-        </div>
-        <img class="hero-avatar" src={author.avatar} alt={author.name} />
-      </div>
-      <p class="hero-links">
-        {links.map((l, i) => (
-          <>
-            {i > 0 && <span class="hero-links-sep">·</span>}
-            <a href={l.href}>{l.label}</a>
-          </>
-        ))}
-        {author.email && (
-          <>
-            <span class="hero-links-sep">·</span>
-            <a class="email-link" href="#" data-email={emailEncoded}>Email</a>
-          </>
-        )}
-      </p>
+<section class="hero content-container" id="about">
+  <div class="hero-lockup">
+    <div class="hero-copy">
+      <h1>{profile.name}</h1>
+      {subtitle && <p class="hero-subtitle">{subtitle}</p>}
+      {profile.links.length > 0 && (
+        <ul class="hero-links" aria-label="Contact and profiles">
+          {profile.links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+      )}
     </div>
+    {portrait && <img class="hero-avatar" src={portrait} alt="" width="144" height="144" />}
   </div>
+  <div class="intro"><Intro /></div>
 </section>
-
-<script>
-  // Reassemble the mailto: link from the Base64 payload, then drop the
-  // data attribute so the decoded address never lingers in the DOM markup.
-  document
-    .querySelectorAll<HTMLAnchorElement>("a.email-link[data-email]")
-    .forEach((a) => {
-      const enc = a.dataset.email;
-      if (!enc) return;
-      a.href = "mailto:" + atob(enc);
-      a.removeAttribute("data-email");
-    });
-</script>
